@@ -12,6 +12,10 @@ Via [skills.sh](https://skills.sh):
 npx skills add joel611/skills
 
 npx skills add https://github.com/joel611/skills
+
+## Local install
+git clone joel611/skills
+npx skills add $PWD -g -y
 ```
 
 ### Claude Code plugins
