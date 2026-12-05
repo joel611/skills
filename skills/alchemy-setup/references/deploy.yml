@@ -1,0 +1,34 @@
+name: Deploy staging
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '<node-major>'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '<bun-version>'
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck && bun run test
+      - run: bun run deploy:staging --yes
+        env:
+          # Written by stacks/github.ts.
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # Uploaded from .env.staging by `bun run gh:env`. An unset value expands to "".
+          APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+          API_KEY: ${{ secrets.API_KEY }}

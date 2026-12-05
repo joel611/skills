@@ -33,6 +33,7 @@ The [`claude-code/`](/claude-code) folder is a Claude Code plugin marketplace (`
 
 ## Skill list
 
+- [alchemy-setup](/skills/alchemy-setup/SKILL.md) - deploy to Cloudflare with Alchemy v2 and GitHub Actions, one `staging` environment
 - [gh-accounts](/skills/gh-accounts/SKILL.md) - pick the right GitHub account (personal vs work) from the repo's SSH remote alias before using `gh`
 - [visual-evidence](/skills/visual-evidence/SKILL.md) - capture screenshots or video of UI changes and share as PR/issue evidence
 
