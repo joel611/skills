@@ -5,7 +5,7 @@
     {
       "title": "Workflow",
       "description": "Git and PR workflow helpers.",
-      "skills": ["gh-accounts", "visual-evidence"]
+      "skills": ["alchemy-setup", "gh-accounts", "visual-evidence"]
     },
     {
       "title": "Deprecated",
