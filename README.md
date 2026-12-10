@@ -15,7 +15,7 @@ npx skills add https://github.com/joel611/skills
 
 ## Local install
 git clone joel611/skills
-npx skills add $PWD -g -y
+npm run add-skills
 ```
 
 ### Claude Code plugins

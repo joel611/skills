@@ -3,14 +3,16 @@
   "version": "0.0.3",
   "private": true,
   "description": "joel's agent skills",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/joel611/skills"
   },
-  "license": "MIT",
   "scripts": {
     "changeset": "changeset",
-    "version": "changeset version"
+    "version": "changeset version",
+    "add-skills": "npx skills add $PWD -g",
+    "remove-skills": "npx skills remove $PWD -g"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
