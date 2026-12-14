@@ -8,6 +8,11 @@
       "skills": ["gh-accounts", "visual-evidence"]
     },
     {
+      "title": "Diagrams",
+      "description": "Diagram authoring and house style.",
+      "skills": ["diagram-d2-style"]
+    },
+    {
       "title": "Deprecated",
       "description": "No longer maintained; covered by newer skills.",
       "skills": ["github-tickets", "pr-description", "finish-spec"]
