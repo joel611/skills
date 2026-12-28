@@ -61,15 +61,19 @@ CURSOR_JS = """
     };
     place(innerWidth / 2, innerHeight / 2);
     const last = new WeakMap();
-    let hide;
-    // 'scroll' rather than 'wheel': it fires for every pane and only when content really moved.
+    const dirOf = (dx, dy) => Math.abs(dy) >= Math.abs(dx) ? (dy > 0 ? 'down' : 'up') : (dx > 0 ? 'right' : 'left');
+    let hide, wheelDir, wheelAt = -Infinity;
+    window.addEventListener('wheel', e => { wheelDir = dirOf(e.deltaX, e.deltaY); wheelAt = performance.now(); }, { capture: true, passive: true });
+    // Shown on 'scroll', so only when content really moved. Marquees and carousels scroll themselves:
+    // after a wheel, accept only its direction. Without one, accept only the page (a scroll_into_view jump).
     window.addEventListener('scroll', e => {
       const el = e.target === document ? document.scrollingElement : e.target;
       const [x0, y0] = last.get(el) || [0, 0];
       const dx = el.scrollLeft - x0, dy = el.scrollTop - y0;
       last.set(el, [el.scrollLeft, el.scrollTop]);
       if (!dx && !dy) return;
-      const dir = Math.abs(dy) >= Math.abs(dx) ? (dy > 0 ? 'down' : 'up') : (dx > 0 ? 'right' : 'left');
+      const dir = dirOf(dx, dy);
+      if (performance.now() - wheelAt < 700 ? dir !== wheelDir : e.target !== document) return;
       s.querySelectorAll('[data-dir]').forEach(a => a.setAttribute('opacity', a.dataset.dir === dir ? 1 : 0));
       s.style.opacity = 1;
       clearTimeout(hide);
