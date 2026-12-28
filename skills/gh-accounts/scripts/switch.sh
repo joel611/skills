@@ -77,7 +77,10 @@ fi
 
 # gh auth status prints "Logged in to github.com account <user>" per account.
 # Drop GH_TOKEN so a token inherited from the environment can't mask the stored accounts.
-if ! env -u GH_TOKEN gh auth status 2>&1 | grep -q "account $user "; then
+logged_in() { env -u GH_TOKEN gh auth status 2>&1 | grep -q "account $user "; }
+# The first check can report no login after a long idle and pass on the next run,
+# so try once more before asking for `gh auth login`.
+if ! logged_in && ! { sleep 2; logged_in; }; then
   echo "gh-accounts: '$user' not logged in to gh; run: gh auth login" >&2
   exit 3
 fi
