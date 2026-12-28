@@ -30,7 +30,8 @@ Save to a temp folder unless the user says where. Use `$CLAUDE_JOB_DIR/tmp` when
 Playwright video does not draw the pointer, and `agent-browser record` (even with `--cursor`) can leave it static, run long with dead time, and fail on popovers that stay in the DOM. For a demo clip, script it in Playwright and inject the reference script's cursor:
 
 - Wait on UI state (`wait_for`), not fixed sleeps, and end on the result for a few seconds.
-- Start from [references/cursor-video.py](references/cursor-video.py): the overlay, the `go()` click helper and the login-then-record setup, with placeholders for the flow. Copy it to the temp folder and fill it in. Keep `CURSOR_SVG` and `CURSOR_JS` verbatim (in Node too) so every clip has the same cursor.
+- Start from [references/cursor-video.py](references/cursor-video.py): the overlay, the `go()` click and `scroll()` helpers and the login-then-record setup, with placeholders for the flow. Copy it to the temp folder and fill it in. Keep `CURSOR_SVG`, `SCROLL_SVG` and `CURSOR_JS` verbatim (in Node too) so every clip looks the same.
+- Scroll with `scroll()`, not one big `mouse.wheel` or `scrollTo`, which jumps in a single frame. While content moves, the overlay shows a mouse icon beside the cursor with an arrow for the direction. Confirm the arrow in the sampled frames.
 - Run it with a Python/Node that has Playwright installed. The `playwright` CLI's shebang names that interpreter.
 
 Video is written on `ctx.close()` as `.webm`. Convert with `ffmpeg -i in.webm -c:v libx264 -pix_fmt yuv420p out.mp4` if the destination will not play it (H.264 is the most compatible codec).

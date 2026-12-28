@@ -1,4 +1,4 @@
-"""Record a demo clip with a visible cursor and click ring (Playwright, Python).
+"""Record a demo clip with a visible cursor, click ring and scroll indicator (Playwright, Python).
 
 Copy to the temp folder, fill the CONFIG block and the FLOW section, run with a Python that has
 Playwright installed. Never commit the copy. Playwright video does not draw the pointer, so the
@@ -24,6 +24,20 @@ CURSOR_SVG = """
 </svg>
 """
 
+# Shown beside the cursor while something scrolls, with only the arrow for that direction visible.
+# Fixed like the cursor: never redraw or restyle it.
+SCROLL_SVG = """
+<svg width="96" height="96" viewBox="26 32 156 156" fill="none" stroke="#000000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="104" cy="110" r="77" fill="#FFFFFF" fill-opacity=".92" stroke-opacity=".15" stroke-width="2"/>
+  <rect x="79" y="74" width="50" height="71" rx="25"/>
+  <path d="M104 97v6"/>
+  <path data-dir="up" d="M93 53l11-9 11 9"/>
+  <path data-dir="down" d="M93 167l11 9 11-9"/>
+  <path data-dir="left" d="M47 101l-9 11 9 11"/>
+  <path data-dir="right" d="M161 101l9 11-9 11"/>
+</svg>
+"""
+
 CURSOR_JS = """
 (() => {
   const mk = () => {
@@ -36,13 +50,38 @@ CURSOR_JS = """
     const r = document.createElement('div');
     r.style.cssText = 'position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(59,130,246,.45);z-index:2147483646;pointer-events:none;opacity:0;transition:opacity .25s, transform .25s';
     document.documentElement.appendChild(r);
-    window.addEventListener('mousemove', e => { c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; }, true);
+    const s = document.createElement('div');
+    s.style.cssText = 'position:fixed;width:96px;height:96px;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity .2s';
+    s.innerHTML = `__SCROLL_SVG__`;
+    document.documentElement.appendChild(s);
+    // Right and below the cursor, flipped to the other side near the viewport edge.
+    const place = (x, y) => {
+      s.style.left = (x + 124 > innerWidth ? x - 116 : x + 20) + 'px';
+      s.style.top = (y + 124 > innerHeight ? y - 116 : y + 20) + 'px';
+    };
+    place(innerWidth / 2, innerHeight / 2);
+    const last = new WeakMap();
+    let hide;
+    // 'scroll' rather than 'wheel': it fires for every pane and only when content really moved.
+    window.addEventListener('scroll', e => {
+      const el = e.target === document ? document.scrollingElement : e.target;
+      const [x0, y0] = last.get(el) || [0, 0];
+      const dx = el.scrollLeft - x0, dy = el.scrollTop - y0;
+      last.set(el, [el.scrollLeft, el.scrollTop]);
+      if (!dx && !dy) return;
+      const dir = Math.abs(dy) >= Math.abs(dx) ? (dy > 0 ? 'down' : 'up') : (dx > 0 ? 'right' : 'left');
+      s.querySelectorAll('[data-dir]').forEach(a => a.setAttribute('opacity', a.dataset.dir === dir ? 1 : 0));
+      s.style.opacity = 1;
+      clearTimeout(hide);
+      hide = setTimeout(() => { s.style.opacity = 0; }, 700);
+    }, true);
+    window.addEventListener('mousemove', e => { place(e.clientX, e.clientY); c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; }, true);
     window.addEventListener('mousedown', () => { r.style.opacity = 1; r.style.transform = 'scale(1.3)'; }, true);
     window.addEventListener('mouseup', () => { r.style.opacity = 0; r.style.transform = 'scale(1)'; }, true);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mk); else mk();
 })();
-""".replace("__CURSOR_SVG__", CURSOR_SVG)
+""".replace("__CURSOR_SVG__", CURSOR_SVG).replace("__SCROLL_SVG__", SCROLL_SVG)
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -78,7 +117,15 @@ with sync_playwright() as p:
         pg.mouse.up()
         pg.wait_for_timeout(500)
 
-    # FLOW: one go() per click, keyboard.type(text, delay=90) for typing, wait_for() on UI state
+    def scroll(dy=0, dx=0, steps=30):
+        """Wheel over whatever is under the cursor, in small steps so the clip shows the motion.
+        Positive is down/right. For a nested pane, pg.mouse.move() over it first."""
+        for _ in range(steps):
+            pg.mouse.wheel(dx / steps, dy / steps)
+            pg.wait_for_timeout(30)
+        pg.wait_for_timeout(500)
+
+    # FLOW: one go() per click, scroll(600) to scroll, keyboard.type(text, delay=90) for typing, wait_for() on UI state
     # between steps, and end on the result for a few seconds.
     go(pg.get_by_role("button", name="<first-control>"))
     pg.get_by_text("<state after the click>").wait_for()
