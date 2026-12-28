@@ -11,6 +11,26 @@
       "source": "./claude-code/env-redact",
       "description": "Redacts secret values from .env files out of every tool result the model reads",
       "category": "claude"
+    },
+    {
+      "name": "workflow",
+      "source": "./",
+      "description": "Git and PR workflow helpers",
+      "strict": false,
+      "skills": [
+        "./skills/gh-accounts",
+        "./skills/sync-main",
+        "./skills/visual-evidence"
+      ]
+    },
+    {
+      "name": "diagrams",
+      "source": "./",
+      "description": "Diagram authoring and house style",
+      "strict": false,
+      "skills": [
+        "./skills/diagram-d2-style"
+      ]
     }
   ]
 }
