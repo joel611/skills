@@ -21,14 +21,14 @@ A change affects user-visible behavior and needs proof a reader can see. Example
 
 ## Key behaviors
 
-- **Visible cursor in video.** Playwright video does not draw the pointer. The skill injects an overlay so interactions are provable. Starter script: [`references/cursor-video.py`](references/cursor-video.py).
+- **Visible cursor in video.** Playwright video does not draw the pointer. The skill injects an overlay so interactions are provable, with a mouse icon and direction arrow while content scrolls. Starter script: [`references/cursor-video.py`](references/cursor-video.py).
 - **Video is verified, not just non-empty.** Frames are sampled and read to confirm the cursor, key states, and no long dead stretch.
 - **PR body limit.** At most 2 images/videos go in the PR body. More than 2 go in PR comments.
 - **Temp output.** Uses `$CLAUDE_JOB_DIR/tmp` when set, else `mktemp -d`.
 
 ## Requirements
 
-- Playwright (`npx playwright install chromium`) or the `agent-browser` skill, unless the repo has its own tooling.
+- Playwright 1.64 or newer (`npx playwright install chromium`) or the `agent-browser` skill, unless the repo has its own tooling.
 - `ffmpeg` for frame sheets and `.webm` to `.mp4` conversion.
 - `gh` CLI with push access, run from inside the repo, to post attachments.
 
@@ -36,4 +36,4 @@ A change affects user-visible behavior and needs proof a reader can see. Example
 
 - [`SKILL.md`](SKILL.md): the skill instructions.
 - [`references/github-attach.md`](references/github-attach.md): `gh --attach` rules, size limits, body vs comment placement.
-- [`references/cursor-video.py`](references/cursor-video.py): Playwright script with cursor overlay and click helper.
+- [`references/cursor-video.py`](references/cursor-video.py): Playwright script with cursor and scroll overlay, plus click and scroll helpers.
