@@ -28,7 +28,7 @@ A change affects user-visible behavior and needs proof a reader can see. Example
 
 ## Requirements
 
-- Playwright (`npx playwright install chromium`) or the `agent-browser` skill, unless the repo has its own tooling.
+- Playwright 1.64 or newer (`npx playwright install chromium`) or the `agent-browser` skill, unless the repo has its own tooling.
 - `ffmpeg` for frame sheets and `.webm` to `.mp4` conversion.
 - `gh` CLI with push access, run from inside the repo, to post attachments.
 

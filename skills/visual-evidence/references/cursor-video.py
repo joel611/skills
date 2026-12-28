@@ -79,7 +79,7 @@ CURSOR_JS = """
       clearTimeout(hide);
       hide = setTimeout(() => { s.style.opacity = 0; }, 700);
     }, true);
-    window.addEventListener('mousemove', e => { place(e.clientX, e.clientY); c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; }, true);
+    window.addEventListener('mousemove', e => { window.__pos = [e.clientX, e.clientY]; place(e.clientX, e.clientY); c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; }, true);
     window.addEventListener('mousedown', () => { r.style.opacity = 1; r.style.transform = 'scale(1.3)'; }, true);
     window.addEventListener('mouseup', () => { r.style.opacity = 0; r.style.transform = 'scale(1)'; }, true);
   };
@@ -88,7 +88,8 @@ CURSOR_JS = """
 """.replace("__CURSOR_SVG__", CURSOR_SVG).replace("__SCROLL_SVG__", SCROLL_SVG)
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    # Full Chromium renders on the GPU. The default headless shell renders in software and drops frames.
+    b = p.chromium.launch(channel="chromium")
 
     # Log in in a throwaway context with no video, so the clip starts on the page under test.
     login = b.new_context(viewport=VIEWPORT)
@@ -102,7 +103,7 @@ with sync_playwright() as p:
     login.close()
 
     ctx = b.new_context(viewport=VIEWPORT, storage_state=STATE,
-                        record_video_dir=OUT, record_video_size=VIEWPORT)
+                        record_video_dir=OUT, record_video_size=VIEWPORT, record_video_fps=60)
     ctx.add_init_script(CURSOR_JS)
     pg = ctx.new_page()
     pg.goto(BASE + "/<page-under-test>")
@@ -121,12 +122,16 @@ with sync_playwright() as p:
         pg.mouse.up()
         pg.wait_for_timeout(500)
 
-    def scroll(dy=0, dx=0, steps=30):
-        """Wheel over whatever is under the cursor, in small steps so the clip shows the motion.
-        Positive is down/right. For a nested pane, pg.mouse.move() over it first."""
-        for _ in range(steps):
-            pg.mouse.wheel(dx / steps, dy / steps)
-            pg.wait_for_timeout(30)
+    cdp = ctx.new_cdp_session(pg)
+
+    def scroll(dy=0, dx=0, speed=600):
+        """Scroll whatever is under the cursor at `speed` px/s. Positive is down/right.
+        For a nested pane, pg.mouse.move() over it first. Chromium's own scroll gesture moves on
+        every frame. A loop of mouse.wheel() calls does not, and the clip stutters."""
+        x, y = pg.evaluate("window.__pos")
+        cdp.send("Input.synthesizeScrollGesture", {
+            "x": x, "y": y, "xDistance": -dx, "yDistance": -dy, "speed": speed,
+            "gestureSourceType": "mouse", "preventFling": True})
         pg.wait_for_timeout(500)
 
     # FLOW: one go() per click, scroll(600) to scroll, keyboard.type(text, delay=90) for typing, wait_for() on UI state

@@ -31,7 +31,7 @@ Playwright video does not draw the pointer, and `agent-browser record` (even wit
 
 - Wait on UI state (`wait_for`), not fixed sleeps, and end on the result for a few seconds.
 - Start from [references/cursor-video.py](references/cursor-video.py): the overlay, the `go()` click and `scroll()` helpers and the login-then-record setup, with placeholders for the flow. Copy it to the temp folder and fill it in. Keep `CURSOR_SVG`, `SCROLL_SVG` and `CURSOR_JS` verbatim (in Node too) so every clip looks the same.
-- Scroll with `scroll()`, not one big `mouse.wheel` or `scrollTo`, which jumps in a single frame. While content moves, the overlay shows a mouse icon beside the cursor with an arrow for the direction. Confirm the arrow in the sampled frames.
+- Scroll with `scroll()` (Chromium only), not `mouse.wheel` or `scrollTo`, which jump or stutter. Keep `record_video_fps=60` (Playwright 1.64 or newer), because the default 25 looks choppy, and `channel="chromium"`, because the default headless shell drops frames. The first recording after a browser install or idle spell can still stutter, so record again if it does. While content moves, the overlay shows a mouse icon beside the cursor with an arrow for the direction. Confirm the arrow in the sampled frames.
 - Run it with a Python/Node that has Playwright installed. The `playwright` CLI's shebang names that interpreter.
 
-Video is written on `ctx.close()` as `.webm`. Convert with `ffmpeg -i in.webm -c:v libx264 -pix_fmt yuv420p out.mp4` if the destination will not play it (H.264 is the most compatible codec).
+Video is written on `ctx.close()` as `.webm`. Convert with `ffmpeg -i in.webm -c:v libx264 -crf 20 -pix_fmt yuv420p out.mp4` if the destination will not play it (H.264 is the most compatible codec) or the file is too large. ffmpeg keeps the 60 fps.
